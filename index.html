@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تقييم اضطرابات الطلاقة | Adham Salloum</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+  body { background-color: #f8fafc; color: #1e293b; line-height: 1.6; padding: 20px; }
+  .container { max-width: 1000px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 20px; padding: 20px; background: #0f766e; color: white; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+  header h1 { font-size: 24px; margin-bottom: 8px; }
+  header p { font-size: 14px; opacity: 0.9; }
+  
+  .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; background: white; padding: 10px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  .tab-btn { padding: 10px 15px; border: none; border-radius: 8px; background: #e2e8f0; color: #475569; font-weight: 600; cursor: pointer; transition: 0.2s; font-size: 14px; }
+  .tab-btn:hover { background: #cbd5e1; }
+  .tab-btn.active { background: #0f766e; color: white; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  
+  .card { background: white; border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border: 1px solid #e2e8f0; }
+  .card h2 { font-size: 18px; color: #0f766e; margin-bottom: 15px; border-bottom: 2px solid #ccfbf1; padding-bottom: 8px; }
+  label { display: block; font-size: 15px; font-weight: 600; margin-bottom: 5px; color: #475569; }
+  input[type="text"], input[type="number"], input[type="date"], textarea, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; font-family: inherit; margin-bottom: 15px; }
+  
+  .question-item { display: flex; justify-content: space-between; align-items: flex-start; padding: 10px; border-bottom: 1px solid #eee; gap: 15px; }
+  .question-text { flex: 1; font-size: 14px; font-weight: 500; }
+  .radio-group { display: flex; gap: 15px; flex-shrink: 0; }
+  .radio-group label { font-weight: normal; display: flex; align-items: center; gap: 5px; cursor: pointer; margin-bottom: 0; font-size: 14px; }
+  input[type="radio"], input[type="checkbox"] { width: 20px; height: 20px; accent-color: #0f766e; margin: 0; cursor: pointer; }
+
+  .category-title { font-size: 16px; font-weight: 700; color: #0f766e; margin: 20px 0 10px; padding: 8px; background: #f0fdfa; border-radius: 8px; border-right: 4px solid #0f766e; }
+  
+  button.action-btn { padding: 14px 30px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; font-size: 16px; background: #0f766e; color: white; transition: 0.2s; width: 100%; margin-top: 10px; }
+  button.action-btn:hover { background: #115e59; }
+  
+  @media print {
+    body { background: white; padding: 0; font-family: Arial, sans-serif; }
+    .tabs, .no-print, header p { display: none !important; }
+    .tab-content { display: block !important; page-break-after: always; }
+    .card { box-shadow: none; border: 1px solid #ccc; page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>تقييم اضطرابات الطلاقة (Fluency Disorders)</h1>
+    <p>بناءً على Assessment of Fluency Disorders</p>
+    <p>إعداد: أخصائي تقويم كلام ولغة Adham Salloum</p>
+  </header>
+
+  <div class="tabs no-print">
+    <button class="tab-btn active" onclick="openTab('tab-data')">1. البيانات والمقابلة</button>
+    <button class="tab-btn" onclick="openTab('tab-frequency')">2. حساب عدم الطلاقة</button>
+    <button class="tab-btn" onclick="openTab('tab-motor')">3. السلوكيات المصاحبة</button>
+    <button class="tab-btn" onclick="openTab('tab-feelings')">4. المشاعر والاتجاهات</button>
+    <button class="tab-btn" onclick="openTab('tab-differential')">5. التشخيص التفريقي</button>
+    <button class="tab-btn" onclick="openTab('tab-report')">6. التقرير النهائي</button>
+  </div>
+
+  <!-- 1. البيانات والمقابلة -->
+  <div id="tab-data" class="tab-content active">
+    <div class="card">
+      <h2>بيانات المستفيد</h2>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+        <div><label>اسم المستفيد:</label><input type="text" id="childName" placeholder="..."></div>
+        <div><label>تاريخ الميلاد:</label><input type="date" id="dob" onchange="calculateAge()"></div>
+        <div><label>تاريخ التقييم:</label><input type="date" id="evalDate" onchange="calculateAge()"></div>
+        <div><label>العمر الزمني:</label><input type="text" id="ageDisplay" readonly placeholder="..."></div>
+        <div><label>اسم الأخصائي:</label><input type="text" id="therapist" value="Adham Salloum"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>المقابلة الأولية (Intake Interview)</h2>
+      <div id="interviewQuestions"></div>
+    </div>
+  </div>
+
+  <!-- 2. حساب عدم الطلاقة -->
+  <div id="tab-frequency" class="tab-content">
+    <div class="card">
+      <h2>حساب مؤشر عدم الطلاقة (Frequency Count)</h2>
+      <p style="font-size:13px; color:#666; margin-bottom:15px;">قم بإدخال عدد المرات لكل نوع من أنواع عدم الطلاقة، وعدد الكلمات الكلي في العينة.</p>
+      
+      <label>إجمالي عدد الكلمات في العينة:</label>
+      <input type="number" id="totalWords" placeholder="مثال: 200">
+      
+      <div class="category-title">أنواع التكرار (Repetitions)</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div><label>تكرار الأصوات/المقاطع:</label><input type="number" id="repSound" placeholder="0"></div>
+        <div><label>تكرار الكلمات الكاملة:</label><input type="number" id="repWord" placeholder="0"></div>
+        <div><label>تكرار العبارات:</label><input type="number" id="repPhrase" placeholder="0"></div>
+      </div>
+
+      <div class="category-title">الإطالة (Prolongations)</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div><label>إطالة الأصوات/المقاطع:</label><input type="number" id="prolongSound" placeholder="0"></div>
+        <div><label>الإطالة الصامتة (الوقفات):</label><input type="number" id="prolongSilent" placeholder="0"></div>
+      </div>
+
+      <div class="category-title">الاعتراضات (Interjections)</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div><label>اعتراض الأصوات/المقاطع:</label><input type="number" id="interSound" placeholder="0"></div>
+        <div><label>اعتراض الكلمات الكاملة:</label><input type="number" id="interWord" placeholder="0"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. السلوكيات المصاحبة -->
+  <div id="tab-motor" class="tab-content">
+    <div class="card">
+      <h2>السلوكيات المصاحبة (Associated Motor Behaviors)</h2>
+      <p style="font-size:13px; color:#666; margin-bottom:15px;">يرجى تحديد السلوكيات التي تظهر على المستفيد أثناء التأتأة.</p>
+      <div id="motorBehaviorsContainer"></div>
+    </div>
+  </div>
+
+  <!-- 4. المشاعر والاتجاهات -->
+  <div id="tab-feelings" class="tab-content">
+    <div class="card">
+      <h2>المشاعر والاتجاهات (Feelings and Attitudes)</h2>
+      <div id="feelingsQuestions"></div>
+    </div>
+  </div>
+
+  <!-- 5. التشخيص التفريقي -->
+  <div id="tab-differential" class="tab-content">
+    <div class="card">
+      <h2>التشخيص التفريقي (Stuttering vs Cluttering)</h2>
+      <p style="font-size:13px; color:#666; margin-bottom:15px;">يرجى تحديد الخصائص التي تنطبق على المستفيد (بناءً على جدول 12-2).</p>
+      <div id="differentialQuestions"></div>
+    </div>
+  </div>
+
+  <!-- 6. التقرير -->
+  <div id="tab-report" class="tab-content">
+    <div class="card">
+      <h2>التقرير النهائي</h2>
+      <button class="action-btn no-print" onclick="generateReport()">📄 إنشاء التقرير</button>
+      <div id="reportArea" style="display:none; margin-top:20px;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================= البيانات =================
+let childAgeInYears = 0;
+
+const interviewData = [
+  "متى بدأت التأتأة لأول مرة؟",
+  "هل لاحظها أحد غيرك؟ في أي المواقف؟",
+  "كيف كانت التأتأة في بدايتها؟ وهل تغيرت مع الوقت؟",
+  "هل يوجد تاريخ عائلي للتأتأة؟",
+  "هل تزعجك التأتأة؟ وكيف؟",
+  "كيف يتفاعل الأهل والأصدقاء مع التأتأة؟",
+  "ما هي الاستراتيجيات التي تستخدمها لإيقاف التأتأة؟ وهل تنجح؟",
+  "في أي المواقف تشتد التأتأة؟ (مثل: الهاتف، الغرباء).",
+  "في أي المواقف تقل التأتأة؟ (مثل: مع الأطفال، مع الحيوانات).",
+  "هل تتجنب مواقف أو أصوات معينة بسبب التأتأة؟"
+];
+
+const motorBehaviorsData = {
+  "العينين (Eyes)": ["رمش (Blinking)", "إغلاق (Shutting)", "حركة لأعلى", "حركة لأسفل"],
+  "الأنف (Nose)": ["توسع (Flaring)", "تجاعيد (Wrinkling)"],
+  "الجبهة (Forehead)": ["تجاعيد (Wrinkling)"],
+  "الرأس (Head)": ["اهتزاز (Shaking)", "حركة لأعلى", "حركة لأسفل", "حركة لليمين", "حركة لليسار"],
+  "الشفاه (Lips)": ["ارتعاش (Quivering)", "ضم (Pursing)", "قلب الشفة السفلى"],
+  "اللسان (Tongue)": ["نقر (Clicking)", "حركة زائدة"],
+  "الأسنان (Teeth)": ["صرير (Clenching)", "طحن (Grinding)", "نقر (Clicking)"],
+  "الفك (Jaw)": ["صرير (Clenching)", "فتح (Opening)", "إغلاق (Closing)"],
+  "الرقبة (Neck)": ["شد (Tightening)", "تشنج (Twitching)"],
+  "الأصابع (Fingers)": ["نقر (Tapping)", "فرك (Rubbing)", "صرير (Clenching)"],
+  "اليدين (Hands)": ["قبض (Fist clenching)", "فرك (Wringing)"]
+};
+
+const feelingsData = [
+  "هل يشعر المستفيد بالإحباط بسبب التأتأة؟",
+  "هل يتجنب المستفيد التحدث في المواقف الاجتماعية؟",
+  "هل يعاني المستفيد من القلق أو التوتر أثناء الكلام؟",
+  "هل يؤثر التأتأة على التحصيل الدراسي أو العمل؟",
+  "هل يشعر المستفيد بالحرج أو الخجل؟"
+];
+
+const differentialData = [
+  { q: "هل المستفيد واعٍ بوجود التأتأة؟", stutter: "yes", clutter: "no" },
+  { q: "هل يتحسن الكلام عندما يركز على الطلاقة؟", stutter: "no", clutter: "yes" },
+  { q: "هل الكلام التلقائي أكثر طلاقة من القراءة؟", stutter: "yes", clutter: "no" },
+  { q: "هل توجد أخطاء نطقية متعددة؟", stutter: "no", clutter: "yes" },
+  { q: "هل توجد مشاكل لغوية (مثل: قصور في المفردات)؟", stutter: "no", clutter: "yes" },
+  { q: "هل معدل الكلام سريع جداً (كأنه رشاش)؟", stutter: "no", clutter: "yes" }
+];
+
+// ================= الوظائف =================
+function calculateAge() {
+  const dob = document.getElementById('dob').value;
+  const evalDate = document.getElementById('evalDate').value;
+  if (!dob || !evalDate) return;
+  const birth = new Date(dob), evalD = new Date(evalDate);
+  let years = evalD.getFullYear() - birth.getFullYear(), months = evalD.getMonth() - birth.getMonth();
+  if (months < 0 || (months === 0 && evalD.getDate() < birth.getDate())) { years--; months += 12; }
+  childAgeInYears = years + (months / 12);
+  document.getElementById('ageDisplay').value = `${years} سنوات و ${months} أشهر`;
+}
+
+function openTab(tabId) {
+  document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  if(event && event.target) event.target.classList.add('active');
+}
+
+function generateInterview() {
+  const c = document.getElementById('interviewQuestions'); c.innerHTML = '';
+  interviewData.forEach((q, i) => {
+    c.innerHTML += `<div class="question-item"><div class="question-text">${i+1}. ${q}</div><input type="text" id="int_${i}" placeholder="إجابة..." style="width:200px;"></div>`;
+  });
+}
+
+function generateMotorBehaviors() {
+  const c = document.getElementById('motorBehaviorsContainer'); c.innerHTML = '';
+  for (const [cat, behaviors] of Object.entries(motorBehaviorsData)) {
+    c.innerHTML += `<div class="category-title">${cat}</div>`;
+    behaviors.forEach((b, i) => {
+      const fieldName = `motor_${cat.replace(/\s/g, '')}_${i}`;
+      c.innerHTML += `<div class="question-item"><div class="question-text">${b}</div><div class="radio-group"><label><input type="checkbox" name="${fieldName}" value="1"></label></div></div>`;
+    });
+  }
+}
+
+function generateFeelings() {
+  const c = document.getElementById('feelingsQuestions'); c.innerHTML = '';
+  feelingsData.forEach((q, i) => {
+    c.innerHTML += `<div class="question-item"><div class="question-text">${q}</div><div class="radio-group"><label><input type="radio" name="feel_${i}" value="2"> دائماً</label><label><input type="radio" name="feel_${i}" value="1"> أحياناً</label><label><input type="radio" name="feel_${i}" value="0"> أبداً</label></div></div>`;
+  });
+}
+
+function generateDifferential() {
+  const c = document.getElementById('differentialQuestions'); c.innerHTML = '';
+  differentialData.forEach((item, i) => {
+    c.innerHTML += `<div class="question-item"><div class="question-text">${item.q}</div><div class="radio-group"><label><input type="radio" name="diff_${i}" value="1"> نعم</label><label><input type="radio" name="diff_${i}" value="0"> لا</label></div></div>`;
+  });
+}
+
+window.onload = function() {
+  generateInterview();
+  generateMotorBehaviors();
+  generateFeelings();
+  generateDifferential();
+};
+</script>
+<script>
+function generateReport() {
+  // التحقق من المدخلات الأساسية
+  const totalWords = parseFloat(document.getElementById('totalWords').value);
+  if (!totalWords || totalWords === 0) {
+    alert('الرجاء إدخال إجمالي عدد الكلمات في العينة أولاً.');
+    return;
+  }
+
+  const name = document.getElementById('childName').value || 'غير محدد';
+  const ageDisplay = document.getElementById('ageDisplay').value || 'غير محدد';
+
+  // حساب مؤشر عدم الطلاقة
+  const repSound = parseFloat(document.getElementById('repSound').value) || 0;
+  const repWord = parseFloat(document.getElementById('repWord').value) || 0;
+  const repPhrase = parseFloat(document.getElementById('repPhrase').value) || 0;
+  const prolongSound = parseFloat(document.getElementById('prolongSound').value) || 0;
+  const prolongSilent = parseFloat(document.getElementById('prolongSilent').value) || 0;
+  const interSound = parseFloat(document.getElementById('interSound').value) || 0;
+  const interWord = parseFloat(document.getElementById('interWord').value) || 0;
+
+  const totalDisfluencies = repSound + repWord + repPhrase + prolongSound + prolongSilent + interSound + interWord;
+  const disfluencyIndex = ((totalDisfluencies / totalWords) * 100).toFixed(2);
+
+  // حساب السلوكيات المصاحبة
+  let motorScore = 0;
+  const motorCheckboxes = document.querySelectorAll('#motorBehaviorsContainer input[type="checkbox"]:checked');
+  motorScore = motorCheckboxes.length;
+
+  // حساب التشخيص التفريقي
+  let stutterScore = 0, clutterScore = 0;
+  differentialData.forEach((item, i) => {
+    const sel = document.querySelector(`input[name="diff_${i}"]:checked`);
+    if (sel) {
+      if (sel.value === '1') {
+        if (item.stutter === 'yes') stutterScore++;
+        if (item.clutter === 'yes') clutterScore++;
+      }
+    }
+  });
+
+  // حساب المشاعر
+  let feelingsScore = 0;
+  feelingsData.forEach((_, i) => {
+    const sel = document.querySelector(`input[name="feel_${i}"]:checked`);
+    if (sel) feelingsScore += parseInt(sel.value);
+  });
+  const feelingsPercent = ((feelingsScore / (feelingsData.length * 2)) * 100).toFixed(1);
+
+  // التشخيص
+  let diagnosis = "", recommendation = "", color = "";
+
+  if (stutterScore > clutterScore) {
+    diagnosis = "تأتأة (Stuttering)";
+    recommendation = "يوصى بخطة تدخل تشمل: تدريبات الطلاقة، تعديل السلوكيات المصاحبة، وتقنيات إدارة القلق. يفضل المتابعة مع أخصائي تخاطب.";
+    color = "#dc2626";
+  } else if (clutterScore > stutterScore) {
+    diagnosis = "تداخل كلامي (Cluttering)";
+    recommendation = "يوصى بخطة تدخل تشمل: تنظيم سرعة الكلام، تدريبات اللغة والتخطيط، وربما تقييم لغوي شامل.";
+    color = "#f59e0b";
+  } else {
+    diagnosis = "اضطراب طلاقة مختلط (Mixed)";
+    recommendation = "يوصى بتقييم شامل لتفريق الأعراض، ووضع خطة علاجية متكاملة تشمل الطلاقة والتنظيم.";
+    color = "#3b82f6";
+  }
+
+  // التقرير النهائي
+  const reportHTML = `
+    <div style="padding:20px; background:white; border:1px solid #ccc; border-radius:8px;">
+      <h2 style="text-align:center; color:#0f766e; margin-bottom:20px;">تقرير تقييم الطلاقة</h2>
+      
+      <h3 style="color:#0f766e; border-bottom:1px solid #ccc; padding-bottom:5px;">1. بيانات المستفيد</h3>
+      <p><strong>الاسم:</strong> ${name}</p>
+      <p><strong>العمر الزمني:</strong> ${ageDisplay}</p>
+      
+      <h3 style="color:#0f766e; border-bottom:1px solid #ccc; padding-bottom:5px; margin-top:20px;">2. مؤشرات عدم الطلاقة</h3>
+      <table style="width:100%; border-collapse:collapse; margin-top:10px;">
+        <tr style="background:#f0fdfa;"><th style="border:1px solid #ccc; padding:8px;">المجال</th><th style="border:1px solid #ccc; padding:8px;">النتيجة</th></tr>
+        <tr><td style="border:1px solid #ccc; padding:8px;">إجمالي الكلمات</td><td style="border:1px solid #ccc; padding:8px; text-align:center;">${totalWords}</td></tr>
+        <tr><td style="border:1px solid #ccc; padding:8px;">إجمالي حالات عدم الطلاقة</td><td style="border:1px solid #ccc; padding:8px; text-align:center;">${totalDisfluencies}</td></tr>
+        <tr><td style="border:1px solid #ccc; padding:8px;">مؤشر عدم الطلاقة (Disfluency Index)</td><td style="border:1px solid #ccc; padding:8px; text-align:center;">${disfluencyIndex}%</td></tr>
+        <tr><td style="border:1px solid #ccc; padding:8px;">السلوكيات المصاحبة (Associated Motor Behaviors)</td><td style="border:1px solid #ccc; padding:8px; text-align:center;">${motorScore} سلوك</td></tr>
+        <tr><td style="border:1px solid #ccc; padding:8px;">المشاعر والاتجاهات</td><td style="border:1px solid #ccc; padding:8px; text-align:center;">${feelingsPercent}%</td></tr>
+      </table>
+
+      <h3 style="color:#0f766e; border-bottom:1px solid #ccc; padding-bottom:5px; margin-top:20px;">3. التشخيص التفريقي</h3>
+      <div style="padding:15px; background:#f0fdfa; border-right:4px solid ${color}; border-radius:4px; margin-top:10px;">
+          <p style="color:${color};"><strong>التشخيص المحتمل:</strong> ${diagnosis}</p>
+          <p><strong>نقاط التأتأة:</strong> ${stutterScore} | <strong>نقاط التداخل:</strong> ${clutterScore}</p>
+      </div>
+
+      <h3 style="color:#0f766e; border-bottom:1px solid #ccc; padding-bottom:5px; margin-top:20px;">4. التوصيات</h3>
+      <p style="padding:10px;">${recommendation}</p>
+      <p style="margin-top:30px; text-align:center; font-weight:bold; color:#0f766e;">تم التقييم بواسطة: Adham Salloum</p>
+    </div>
+  `;
+
+  const reportArea = document.getElementById('reportArea');
+  reportArea.innerHTML = reportHTML;
+  reportArea.style.display = 'block';
+  
+  if (!document.getElementById('printBtn')) {
+    const printBtn = document.createElement('button');
+    printBtn.id = 'printBtn';
+    printBtn.className = 'action-btn no-print';
+    printBtn.textContent = '🖨️ طباعة التقرير / حفظ PDF';
+    printBtn.onclick = () => window.print();
+    printBtn.style.marginTop = '20px';
+    reportArea.appendChild(printBtn);
+  }
+  reportArea.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
