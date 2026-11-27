@@ -36,6 +36,8 @@
   button.action-btn { padding: 14px 30px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; font-size: 16px; background: #0f766e; color: white; transition: 0.2s; width: 100%; margin-top: 10px; }
   button.action-btn:hover { background: #115e59; }
   
+  .result-area { display: none; margin-top: 30px; padding: 20px; border-radius: 12px; border: 2px solid #0f766e; background: #f0fdfa; }
+  
   @media print {
     body { background: white; padding: 0; font-family: Arial, sans-serif; }
     .tabs, .no-print, header p { display: none !important; }
@@ -47,8 +49,7 @@
 <body>
 <div class="container">
   <header>
-    <h1>تقييم اضطرابات الطلاقة (Fluency Disorders)</h1>
-    <p>بناءً على Assessment of Fluency Disorders</p>
+    <h1>تقييم اضطرابات الطلاقة</h1>
     <p>إعداد: أخصائي تقويم كلام ولغة Adham Salloum</p>
   </header>
 
@@ -74,7 +75,7 @@
       </div>
     </div>
     <div class="card">
-      <h2>المقابلة الأولية (Intake Interview)</h2>
+      <h2>المقابلة الأولية</h2>
       <div id="interviewQuestions"></div>
     </div>
   </div>
@@ -82,8 +83,8 @@
   <!-- 2. حساب عدم الطلاقة -->
   <div id="tab-frequency" class="tab-content">
     <div class="card">
-      <h2>حساب مؤشر عدم الطلاقة (Frequency Count)</h2>
-      <p style="font-size:13px; color:#666; margin-bottom:15px;">قم بإدخال عدد المرات لكل نوع من أنواع عدم الطلاقة، وعدد الكلمات الكلي في العينة.</p>
+      <h2>حساب مؤشر عدم الطلاقة</h2>
+      <p style="font-size:13px; color:#666; margin-bottom:15px;">قم بإدخال عدد المرات لكل نوع، وعدد الكلمات الكلي في العينة.</p>
       
       <label>إجمالي عدد الكلمات في العينة:</label>
       <input type="number" id="totalWords" placeholder="مثال: 200">
@@ -112,7 +113,7 @@
   <!-- 3. السلوكيات المصاحبة -->
   <div id="tab-motor" class="tab-content">
     <div class="card">
-      <h2>السلوكيات المصاحبة (Associated Motor Behaviors)</h2>
+      <h2>السلوكيات المصاحبة</h2>
       <p style="font-size:13px; color:#666; margin-bottom:15px;">يرجى تحديد السلوكيات التي تظهر على المستفيد أثناء التأتأة.</p>
       <div id="motorBehaviorsContainer"></div>
     </div>
@@ -121,7 +122,7 @@
   <!-- 4. المشاعر والاتجاهات -->
   <div id="tab-feelings" class="tab-content">
     <div class="card">
-      <h2>المشاعر والاتجاهات (Feelings and Attitudes)</h2>
+      <h2>المشاعر والاتجاهات</h2>
       <div id="feelingsQuestions"></div>
     </div>
   </div>
@@ -130,7 +131,7 @@
   <div id="tab-differential" class="tab-content">
     <div class="card">
       <h2>التشخيص التفريقي (Stuttering vs Cluttering)</h2>
-      <p style="font-size:13px; color:#666; margin-bottom:15px;">يرجى تحديد الخصائص التي تنطبق على المستفيد (بناءً على جدول 12-2).</p>
+      <p style="font-size:13px; color:#666; margin-bottom:15px;">يرجى تحديد الخصائص التي تنطبق على المستفيد.</p>
       <div id="differentialQuestions"></div>
     </div>
   </div>
@@ -146,7 +147,7 @@
 </div>
 
 <script>
-// ================= البيانات =================
+// ================= المتغيرات =================
 let childAgeInYears = 0;
 
 const interviewData = [
@@ -244,16 +245,7 @@ function generateDifferential() {
   });
 }
 
-window.onload = function() {
-  generateInterview();
-  generateMotorBehaviors();
-  generateFeelings();
-  generateDifferential();
-};
-</script>
-<script>
 function generateReport() {
-  // التحقق من المدخلات الأساسية
   const totalWords = parseFloat(document.getElementById('totalWords').value);
   if (!totalWords || totalWords === 0) {
     alert('الرجاء إدخال إجمالي عدد الكلمات في العينة أولاً.');
@@ -263,7 +255,6 @@ function generateReport() {
   const name = document.getElementById('childName').value || 'غير محدد';
   const ageDisplay = document.getElementById('ageDisplay').value || 'غير محدد';
 
-  // حساب مؤشر عدم الطلاقة
   const repSound = parseFloat(document.getElementById('repSound').value) || 0;
   const repWord = parseFloat(document.getElementById('repWord').value) || 0;
   const repPhrase = parseFloat(document.getElementById('repPhrase').value) || 0;
@@ -275,24 +266,19 @@ function generateReport() {
   const totalDisfluencies = repSound + repWord + repPhrase + prolongSound + prolongSilent + interSound + interWord;
   const disfluencyIndex = ((totalDisfluencies / totalWords) * 100).toFixed(2);
 
-  // حساب السلوكيات المصاحبة
   let motorScore = 0;
   const motorCheckboxes = document.querySelectorAll('#motorBehaviorsContainer input[type="checkbox"]:checked');
   motorScore = motorCheckboxes.length;
 
-  // حساب التشخيص التفريقي
   let stutterScore = 0, clutterScore = 0;
   differentialData.forEach((item, i) => {
     const sel = document.querySelector(`input[name="diff_${i}"]:checked`);
-    if (sel) {
-      if (sel.value === '1') {
-        if (item.stutter === 'yes') stutterScore++;
-        if (item.clutter === 'yes') clutterScore++;
-      }
+    if (sel && sel.value === '1') {
+      if (item.stutter === 'yes') stutterScore++;
+      if (item.clutter === 'yes') clutterScore++;
     }
   });
 
-  // حساب المشاعر
   let feelingsScore = 0;
   feelingsData.forEach((_, i) => {
     const sel = document.querySelector(`input[name="feel_${i}"]:checked`);
@@ -300,24 +286,22 @@ function generateReport() {
   });
   const feelingsPercent = ((feelingsScore / (feelingsData.length * 2)) * 100).toFixed(1);
 
-  // التشخيص
   let diagnosis = "", recommendation = "", color = "";
 
   if (stutterScore > clutterScore) {
-    diagnosis = "تأتأة (Stuttering)";
+    diagnosis = "Stuttering (التأتأة)";
     recommendation = "يوصى بخطة تدخل تشمل: تدريبات الطلاقة، تعديل السلوكيات المصاحبة، وتقنيات إدارة القلق. يفضل المتابعة مع أخصائي تخاطب.";
     color = "#dc2626";
   } else if (clutterScore > stutterScore) {
-    diagnosis = "تداخل كلامي (Cluttering)";
+    diagnosis = "Cluttering (التداخل الكلامي)";
     recommendation = "يوصى بخطة تدخل تشمل: تنظيم سرعة الكلام، تدريبات اللغة والتخطيط، وربما تقييم لغوي شامل.";
     color = "#f59e0b";
   } else {
-    diagnosis = "اضطراب طلاقة مختلط (Mixed)";
+    diagnosis = "Mixed Fluency Disorder (اضطراب طلاقة مختلط)";
     recommendation = "يوصى بتقييم شامل لتفريق الأعراض، ووضع خطة علاجية متكاملة تشمل الطلاقة والتنظيم.";
     color = "#3b82f6";
   }
 
-  // التقرير النهائي
   const reportHTML = `
     <div style="padding:20px; background:white; border:1px solid #ccc; border-radius:8px;">
       <h2 style="text-align:center; color:#0f766e; margin-bottom:20px;">تقرير تقييم الطلاقة</h2>
@@ -339,7 +323,7 @@ function generateReport() {
       <h3 style="color:#0f766e; border-bottom:1px solid #ccc; padding-bottom:5px; margin-top:20px;">3. التشخيص التفريقي</h3>
       <div style="padding:15px; background:#f0fdfa; border-right:4px solid ${color}; border-radius:4px; margin-top:10px;">
           <p style="color:${color};"><strong>التشخيص المحتمل:</strong> ${diagnosis}</p>
-          <p><strong>نقاط التأتأة:</strong> ${stutterScore} | <strong>نقاط التداخل:</strong> ${clutterScore}</p>
+          <p><strong>نقاط Stuttering:</strong> ${stutterScore} | <strong>نقاط Cluttering:</strong> ${clutterScore}</p>
       </div>
 
       <h3 style="color:#0f766e; border-bottom:1px solid #ccc; padding-bottom:5px; margin-top:20px;">4. التوصيات</h3>
@@ -363,6 +347,13 @@ function generateReport() {
   }
   reportArea.scrollIntoView({ behavior: 'smooth' });
 }
+
+window.onload = function() {
+  generateInterview();
+  generateMotorBehaviors();
+  generateFeelings();
+  generateDifferential();
+};
 </script>
 </body>
 </html>
