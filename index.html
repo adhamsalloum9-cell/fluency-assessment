@@ -58,8 +58,9 @@
     <button class="tab-btn" onclick="openTab('tab-frequency')">2. حساب عدم الطلاقة</button>
     <button class="tab-btn" onclick="openTab('tab-motor')">3. السلوكيات المصاحبة</button>
     <button class="tab-btn" onclick="openTab('tab-feelings')">4. المشاعر والاتجاهات</button>
-    <button class="tab-btn" onclick="openTab('tab-differential')">5. التشخيص التفريقي</button>
-    <button class="tab-btn" onclick="openTab('tab-report')">6. التقرير النهائي</button>
+    <button class="tab-btn" onclick="openTab('tab-stimulability')">5. التحفيز</button>
+    <button class="tab-btn" onclick="openTab('tab-differential')">6. التشخيص التفريقي</button>
+    <button class="tab-btn" onclick="openTab('tab-report')">7. التقرير النهائي</button>
   </div>
 
   <!-- 1. البيانات والمقابلة -->
@@ -122,12 +123,21 @@
   <!-- 4. المشاعر والاتجاهات -->
   <div id="tab-feelings" class="tab-content">
     <div class="card">
-      <h2>المشاعر والاتجاهات</h2>
+      <h2>المشاعر والاتجاهات (Communication Questionnaire)</h2>
       <div id="feelingsQuestions"></div>
     </div>
   </div>
 
-  <!-- 5. التشخيص التفريقي -->
+  <!-- 5. التحفيز -->
+  <div id="tab-stimulability" class="tab-content">
+    <div class="card">
+      <h2>التحفيز (Stimulability)</h2>
+      <p style="font-size:13px; color:#666; margin-bottom:15px;">تقييم استجابة المستفيد لتقنيات تعديل الطلاقة.</p>
+      <div id="stimulabilityQuestions"></div>
+    </div>
+  </div>
+
+  <!-- 6. التشخيص التفريقي -->
   <div id="tab-differential" class="tab-content">
     <div class="card">
       <h2>التشخيص التفريقي (Stuttering vs Cluttering)</h2>
@@ -136,7 +146,7 @@
     </div>
   </div>
 
-  <!-- 6. التقرير -->
+  <!-- 7. التقرير -->
   <div id="tab-report" class="tab-content">
     <div class="card">
       <h2>التقرير النهائي</h2>
@@ -182,10 +192,24 @@ const feelingsData = [
   "هل يتجنب المستفيد التحدث في المواقف الاجتماعية؟",
   "هل يعاني المستفيد من القلق أو التوتر أثناء الكلام؟",
   "هل يؤثر التأتأة على التحصيل الدراسي أو العمل؟",
-  "هل يشعر المستفيد بالحرج أو الخجل؟"
+  "هل يشعر المستفيد بالحرج أو الخجل؟",
+  "هل يعتقد المستفيد أن الآخرين ينظرون إليه بشكل سلبي بسبب التأتأة؟",
+  "هل يشعر المستفيد بالغضب أو الإحباط عندما لا يستطيع التعبير؟",
+  "هل يتجنب المستفيد مقابلة أشخاص جدد بسبب التأتأة؟",
+  "هل يشعر المستفيد بالعزلة أو الوحدة بسبب مشكلة الكلام؟",
+  "هل يؤثر التأتأة على ثقة المستفيد بنفسه؟"
 ];
 
-// الأسئلة الـ 11 الكاملة للتشخيص التفريقي (Stuttering vs Cluttering)
+const stimulabilityData = [
+  "هل يتحسن الكلام عند استخدام الكلام البطيء (Slow Speech)؟",
+  "هل يتحسن الكلام عند استخدام التحدث الإيقاعي (Rhythmic Speech)؟",
+  "هل يتحسن الكلام عند استخدام الترديد (Choral Speech)؟",
+  "هل يتحسن الكلام عند استخدام التحدث الممتد (Prolonged Speech)؟",
+  "هل يتحسن الكلام عند استخدام الإيماءات (Gestures)؟",
+  "هل يتحسن الكلام عند استخدام الهمس (Whispering)؟",
+  "هل يتحسن الكلام عند استخدام الضوضاء البيضاء (White Noise)؟"
+];
+
 const differentialData = [
   { q: "هل المستفيد واعٍ بوجود التأتأة؟", stutter: "yes", clutter: "no" },
   { q: "هل يتحسن الكلام عندما يركز على الطلاقة؟", stutter: "no", clutter: "yes" },
@@ -241,6 +265,13 @@ function generateFeelings() {
   const c = document.getElementById('feelingsQuestions'); c.innerHTML = '';
   feelingsData.forEach((q, i) => {
     c.innerHTML += `<div class="question-item"><div class="question-text">${q}</div><div class="radio-group"><label><input type="radio" name="feel_${i}" value="2"> دائماً</label><label><input type="radio" name="feel_${i}" value="1"> أحياناً</label><label><input type="radio" name="feel_${i}" value="0"> أبداً</label></div></div>`;
+  });
+}
+
+function generateStimulability() {
+  const c = document.getElementById('stimulabilityQuestions'); c.innerHTML = '';
+  stimulabilityData.forEach((q, i) => {
+    c.innerHTML += `<div class="question-item"><div class="question-text">${q}</div><div class="radio-group"><label><input type="radio" name="stim_${i}" value="2"> نعم، بشكل كبير</label><label><input type="radio" name="stim_${i}" value="1"> نعم، بشكل طفيف</label><label><input type="radio" name="stim_${i}" value="0"> لا</label></div></div>`;
   });
 }
 
@@ -322,7 +353,7 @@ function generateReport() {
         <tr><td style="border:1px solid #ccc; padding:8px;">إجمالي الكلمات</td><td style="border:1px solid #ccc; padding:8px; text-align:center;">${totalWords}</td></tr>
         <tr><td style="border:1px solid #ccc; padding:8px;">إجمالي حالات عدم الطلاقة</td><td style="border:1px solid #ccc; padding:8px; text-align:center;">${totalDisfluencies}</td></tr>
         <tr><td style="border:1px solid #ccc; padding:8px;">مؤشر عدم الطلاقة (Disfluency Index)</td><td style="border:1px solid #ccc; padding:8px; text-align:center;">${disfluencyIndex}%</td></tr>
-        <tr><td style="border:1px solid #ccc; padding:8px;">السلوكيات المصاحبة (Associated Motor Behaviors)</td><td style="border:1px solid #ccc; padding:8px; text-align:center;">${motorScore} سلوك</td></tr>
+        <tr><td style="border:1px solid #ccc; padding:8px;">السلوكيات المصاحبة</td><td style="border:1px solid #ccc; padding:8px; text-align:center;">${motorScore} سلوك</td></tr>
         <tr><td style="border:1px solid #ccc; padding:8px;">المشاعر والاتجاهات</td><td style="border:1px solid #ccc; padding:8px; text-align:center;">${feelingsPercent}%</td></tr>
       </table>
 
@@ -358,6 +389,7 @@ window.onload = function() {
   generateInterview();
   generateMotorBehaviors();
   generateFeelings();
+  generateStimulability();
   generateDifferential();
 };
 </script>
