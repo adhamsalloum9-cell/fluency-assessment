@@ -50,7 +50,7 @@
 <div class="container">
   <header>
     <h1>تقييم اضطرابات الطلاقة</h1>
-    <p>إعداد: أخصائي تقويم كلام ولغة Adham Salloum</p>
+    <p>إعداد: أخصائي تقويم الكلام واللغة Adham Salloum</p>
   </header>
 
   <div class="tabs no-print">
@@ -157,7 +157,6 @@
 </div>
 
 <script>
-// ================= المتغيرات =================
 let childAgeInYears = 0;
 
 const interviewData = [
@@ -224,7 +223,6 @@ const differentialData = [
   { q: "هل معدل الكلام سريع جداً (كأنه رشاش)؟", stutter: "no", clutter: "yes" }
 ];
 
-// ================= الوظائف =================
 function calculateAge() {
   const dob = document.getElementById('dob').value;
   const evalDate = document.getElementById('evalDate').value;
@@ -323,11 +321,19 @@ function generateReport() {
   });
   const feelingsPercent = ((feelingsScore / (feelingsData.length * 2)) * 100).toFixed(1);
 
+  // حساب التحفيز (Stimulability)
+  let stimScore = 0;
+  stimulabilityData.forEach((_, i) => {
+    const sel = document.querySelector(`input[name="stim_${i}"]:checked`);
+    if (sel) stimScore += parseInt(sel.value);
+  });
+  const stimPercent = ((stimScore / (stimulabilityData.length * 2)) * 100).toFixed(1);
+
   let diagnosis = "", recommendation = "", color = "";
 
   if (stutterScore > clutterScore) {
     diagnosis = "Stuttering (التأتأة)";
-    recommendation = "يوصى بخطة تدخل تشمل: تدريبات الطلاقة، تعديل السلوكيات المصاحبة، وتقنيات إدارة القلق. يفضل المتابعة مع أخصائي تخاطب.";
+    recommendation = "يوصى بخطة تدخل تشمل: تدريبات الطلاقة، تعديل السلوكيات المصاحبة، وتقنيات إدارة القلق. يفضل المتابعة مع أخصائي تقويم الكلام واللغة.";
     color = "#dc2626";
   } else if (clutterScore > stutterScore) {
     diagnosis = "Cluttering (التداخل الكلامي)";
@@ -337,6 +343,15 @@ function generateReport() {
     diagnosis = "Mixed Fluency Disorder (اضطراب طلاقة مختلط)";
     recommendation = "يوصى بتقييم شامل لتفريق الأعراض، ووضع خطة علاجية متكاملة تشمل الطلاقة والتنظيم.";
     color = "#3b82f6";
+  }
+
+  let stimRecommendation = "";
+  if (stimPercent >= 70) {
+    stimRecommendation = "قابلية التحفيز عالية: يوصى باستخدام التقنيات التي أظهر المستفيد استجابة لها (مثل: الكلام البطيء أو الإيقاعي) كبداية لخطة العلاج.";
+  } else if (stimPercent >= 40) {
+    stimRecommendation = "قابلية التحفيز متوسطة: يمكن استخدام بعض التقنيات ولكن قد تحتاج إلى دعم إضافي (مثل: التدريب على التنفس أو الاسترخاء).";
+  } else {
+    stimRecommendation = "قابلية التحفيز منخفضة: يوصى بالتركيز على تعديل السلوكيات المصاحبة وإدارة القلق قبل البدء بتقنيات الطلاقة المباشرة.";
   }
 
   const reportHTML = `
@@ -355,6 +370,7 @@ function generateReport() {
         <tr><td style="border:1px solid #ccc; padding:8px;">مؤشر عدم الطلاقة (Disfluency Index)</td><td style="border:1px solid #ccc; padding:8px; text-align:center;">${disfluencyIndex}%</td></tr>
         <tr><td style="border:1px solid #ccc; padding:8px;">السلوكيات المصاحبة</td><td style="border:1px solid #ccc; padding:8px; text-align:center;">${motorScore} سلوك</td></tr>
         <tr><td style="border:1px solid #ccc; padding:8px;">المشاعر والاتجاهات</td><td style="border:1px solid #ccc; padding:8px; text-align:center;">${feelingsPercent}%</td></tr>
+        <tr><td style="border:1px solid #ccc; padding:8px;">قابلية التحفيز (Stimulability)</td><td style="border:1px solid #ccc; padding:8px; text-align:center;">${stimPercent}%</td></tr>
       </table>
 
       <h3 style="color:#0f766e; border-bottom:1px solid #ccc; padding-bottom:5px; margin-top:20px;">3. التشخيص التفريقي</h3>
@@ -365,7 +381,9 @@ function generateReport() {
 
       <h3 style="color:#0f766e; border-bottom:1px solid #ccc; padding-bottom:5px; margin-top:20px;">4. التوصيات</h3>
       <p style="padding:10px;">${recommendation}</p>
-      <p style="margin-top:30px; text-align:center; font-weight:bold; color:#0f766e;">تم التقييم بواسطة: Adham Salloum</p>
+      <p style="padding:10px; background:#f0fdfa; border-radius:4px; margin-top:10px;">${stimRecommendation}</p>
+      
+      <p style="margin-top:30px; text-align:center; font-weight:bold; color:#0f766e;">تم التقييم بواسطة: أخصائي تقويم الكلام واللغة Adham Salloum</p>
     </div>
   `;
 
